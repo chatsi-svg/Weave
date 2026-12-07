@@ -37,6 +37,8 @@ function start() {
                 </div>
                 <div class="weave-row">
                     <label>로어북 <select data-lorebook></select></label>
+                </div>
+                <div class="weave-row">
                     <button type="button" class="menu_button" data-lorebook-save>로어북 받기</button>
                 </div>
             </section>
