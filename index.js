@@ -37,6 +37,18 @@ function start() {
                 <button type="button" class="menu_button" data-update>가져온 프리셋 업데이트</button>
             </div>
             <button type="button" class="menu_button" data-kit>위브키트 업데이트</button>
+            <details>
+                <summary>위브키트 서버 플러그인 첫 설정 · 서버 재시작</summary>
+                <p>구형 플러그인을 쓰는 서버는 관리자가 실리태번 설치 폴더에서 아래 명령을 한 번 실행해 주세요.</p>
+                <label>Windows PowerShell
+                    <textarea class="text_pole" rows="2" readonly>npx.cmd -y https://github.com/chatsi-svg/-weave-kit/archive/cdea3c41cf018444c83b4ebf188207fb60be8490.tar.gz</textarea>
+                </label>
+                <label>Linux · macOS · Termux
+                    <textarea class="text_pole" rows="2" readonly>npx -y https://github.com/chatsi-svg/-weave-kit/archive/cdea3c41cf018444c83b4ebf188207fb60be8490.tar.gz</textarea>
+                </label>
+                <p>설치 후 실리 서버를 재시작하세요. 이후에는 관리자가 위의 업데이트 버튼을 누르면 자동으로 내려받아요. 서버 플러그인의 새 버전을 받은 경우에만 서버를 재시작하면 돼요.</p>
+                <p><a href="https://github.com/chatsi-svg/Weave#실리태번-서버-재시작" target="_blank" rel="noopener noreferrer">환경별 실리 서버 재시작 방법</a></p>
+            </details>
             <p role="status"></p>
         </div>`;
     const header = panel.querySelector('.inline-drawer-header');
