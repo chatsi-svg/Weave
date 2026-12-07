@@ -79,7 +79,7 @@ function start() {
     };
     const populate = (select, label, entries) => select.replaceChildren(new Option(label, ''), ...entries
         .filter(entry => !entry.deleted)
-        .map(entry => new Option(`${entry.title} · 버전 ${entry.version} · ${entry.id.slice(0, 8)}`, entry.id)));
+        .map(entry => new Option(entry.title, entry.id)));
     populate(presets, '프리셋 선택', []);
     populate(lorebooks, '로어북 선택', []);
     async function run(action) {
