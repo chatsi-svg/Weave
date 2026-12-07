@@ -1,0 +1,4 @@
+.weave-panel { padding: .75rem; }
+.weave-panel summary { cursor: pointer; font-weight: bold; }
+.weave-panel label { display: grid; gap: .25rem; margin-top: .65rem; }
+.weave-panel input, .weave-panel select { width: 100%; }

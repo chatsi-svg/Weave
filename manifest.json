@@ -1,0 +1,10 @@
+{
+  "display_name": "위브",
+  "loading_order": 81,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "chatsi-svg",
+  "version": "0.1.0"
+}
