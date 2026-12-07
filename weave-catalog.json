@@ -25,7 +25,8 @@
     {
       "id": "259dcf03-0d07-4e6a-92d5-c6bb177288db",
       "title": "테스트",
-      "version": 1
+      "version": 1,
+      "deleted": true
     }
   ],
   "lorebooks": [
