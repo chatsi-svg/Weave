@@ -12,7 +12,8 @@
     {
       "id": "2d7818ee-e530-41f8-836c-efb09927753e",
       "title": "0.위브 구동 로어북",
-      "version": 1
+      "version": 1,
+      "deleted": true
     }
   ]
 }
