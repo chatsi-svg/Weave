@@ -1,4 +1,4 @@
-import { catalogPath, defaultRepository, lorebookPath, presetPath, readCatalog, readPreset, responseJson } from './docs/protocol.js';
+import { catalogPath, lorebookPath, presetPath, readCatalog, readPreset, responseJson } from './docs/protocol.js';
 import { saveLorebook } from './lorebooks.js';
 import { updateWeaveKit } from './weave-kit-update.js';
 
@@ -25,7 +25,7 @@ function start() {
         </div>
         <div class="inline-drawer-content" id="weave-settings-content">
             <div class="weave-row">
-                <button type="button" class="menu_button" data-load>목록 새로고침</button>
+                <button type="button" class="menu_button" data-load>설치된 목록 다시 읽기</button>
                 <button type="button" class="menu_button" data-kit>위브키트 업데이트</button>
             </div>
             <div class="weave-row">
@@ -90,13 +90,13 @@ function start() {
         }
     }
     async function read(path) {
-        return responseJson(await fetch(`https://raw.githubusercontent.com/${defaultRepository}/main/${path}`, { cache: 'no-store' }));
+        return responseJson(await fetch(new URL(path, import.meta.url), { cache: 'no-store' }));
     }
     async function load() {
         catalog = readCatalog(await read(catalogPath));
         populate(presets, '프리셋 선택', catalog.presets);
         populate(lorebooks, '로어북 선택', catalog.lorebooks);
-        return `프리셋 ${presets.options.length - 1}개 · 로어북 ${lorebooks.options.length - 1}개`;
+        return `프리셋 ${presets.options.length - 1}개 · 로어북 ${lorebooks.options.length - 1}개. 새 배포를 받으려면 위브 확장을 업데이트해 주세요.`;
     }
     async function savePreset() {
         const entry = catalog?.presets.find(item => !item.deleted && item.id === presets.value);

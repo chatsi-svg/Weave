@@ -13,6 +13,11 @@ export async function updateWeaveKit(context) {
     const extensions = (await discover.json()).filter(entry =>
         ['local', 'global'].includes(entry.type) && entry.name?.startsWith('third-party/') &&
         extensionNames.has(entry.name.slice('third-party/'.length).toLowerCase()));
+    if (!extensions.length) {
+        const message = '위브키트가 없어요. 사용하려면 확장 → 확장 설치에서 위브키트를 받아 주세요.';
+        globalThis.toastr?.info(message, '위브키트 설치 안내');
+        return message;
+    }
     let target;
     for (const entry of extensions) {
         const candidate = { extensionName: entry.name.slice('third-party/'.length), global: entry.type === 'global' };
