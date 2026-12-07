@@ -1,4 +1,5 @@
 import { catalogPath, presetPath, repositoryPattern, readCatalog, readPreset, responseJson } from './docs/protocol.js';
+import { updateWeaveKit } from './weave-kit-update.js';
 
 const context = SillyTavern.getContext();
 const settings = context.extensionSettings.weave ??= { repository: '' };
@@ -24,6 +25,7 @@ function start() {
         <button type="button" class="menu_button" data-new>새 프리셋으로 가져오기</button>
         <label>가져온 사본 <select data-copy></select></label>
         <button type="button" class="menu_button" data-update>가져온 프리셋 업데이트</button>
+        <button type="button" class="menu_button" data-kit>위브키트 업데이트</button>
         <p role="status"></p>`;
     const repository = panel.querySelector('[data-repo]');
     const presets = panel.querySelector('[data-preset]');
@@ -32,7 +34,8 @@ function start() {
     const loadButton = panel.querySelector('[data-load]');
     const newButton = panel.querySelector('[data-new]');
     const updateButton = panel.querySelector('[data-update]');
-    const buttons = [loadButton, newButton, updateButton];
+    const kitButton = panel.querySelector('[data-kit]');
+    const buttons = [loadButton, newButton, updateButton, kitButton];
     let entries = [];
     let loadedRepository = '';
     repository.value = settings.repository;
@@ -115,6 +118,7 @@ function start() {
     loadButton.addEventListener('click', () => run(load));
     newButton.addEventListener('click', () => run(() => save(false)));
     updateButton.addEventListener('click', () => run(() => save(true)));
+    kitButton.addEventListener('click', () => run(() => updateWeaveKit(context)));
     document.querySelector('#extensions_settings')?.append(panel);
 }
 
