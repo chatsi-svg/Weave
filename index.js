@@ -40,10 +40,6 @@ function start() {
                     <button type="button" class="menu_button" data-lorebook-save>로어북 받기</button>
                 </div>
             </section>
-            <section class="weave-distribution" aria-label="비밀번호 배포">
-                <b><span aria-hidden="true">🔒</span> 비밀번호 배포</b>
-                <p>배포 서버 연결 후 비밀번호로 받을 수 있어요.</p>
-            </section>
             <details>
                 <summary>위브키트 서버 플러그인 첫 설정 · 서버 재시작</summary>
                 <p>구형 플러그인을 쓰는 서버는 관리자가 실리태번 설치 폴더에서 아래 명령을 한 번 실행해 주세요.</p>
