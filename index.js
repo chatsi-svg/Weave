@@ -18,7 +18,7 @@ function presetName(title, names) {
 function start() {
     const panel = document.createElement('details');
     panel.className = 'weave-panel';
-    panel.innerHTML = `<summary>위브</summary>
+    panel.innerHTML = `<summary><span aria-hidden="true">🧶</span> 위브</summary>
         <label>위브세트 GitHub 저장소 <input placeholder="소유자/저장소" data-repo></label>
         <button type="button" class="menu_button" data-load>목록 불러오기</button>
         <label>프리셋 <select data-preset></select></label>
