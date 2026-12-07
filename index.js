@@ -35,12 +35,14 @@ function start() {
                     <label>프리셋 <select data-preset></select></label>
                     <button type="button" class="menu_button" data-new>새 프리셋으로 받기</button>
                 </div>
+                <small>포함된 정규식과 함께 새 프리셋 파일로 자동 저장돼요.</small>
                 <div class="weave-row">
                     <label>로어북 <select data-lorebook></select></label>
                 </div>
                 <div class="weave-row">
                     <button type="button" class="menu_button" data-lorebook-save>로어북 받기</button>
                 </div>
+                <small>처음 가져오면 모든 채팅에 로어북이 자동으로 활성화돼요.</small>
             </section>
             <details>
                 <summary>위브키트 서버 플러그인 첫 설정 · 서버 재시작</summary>
