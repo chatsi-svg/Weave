@@ -16,17 +16,38 @@ function presetName(title, names) {
 }
 
 function start() {
-    const panel = document.createElement('details');
-    panel.className = 'weave-panel';
-    panel.innerHTML = `<summary><span aria-hidden="true">🧶</span> 위브</summary>
-        <label>위브세트 GitHub 저장소 <input placeholder="소유자/저장소" data-repo></label>
-        <button type="button" class="menu_button" data-load>목록 불러오기</button>
-        <label>프리셋 <select data-preset></select></label>
-        <button type="button" class="menu_button" data-new>새 프리셋으로 가져오기</button>
-        <label>가져온 사본 <select data-copy></select></label>
-        <button type="button" class="menu_button" data-update>가져온 프리셋 업데이트</button>
-        <button type="button" class="menu_button" data-kit>위브키트 업데이트</button>
-        <p role="status"></p>`;
+    const panel = document.createElement('div');
+    panel.className = 'weave-panel inline-drawer';
+    panel.innerHTML = `
+        <div class="inline-drawer-toggle inline-drawer-header" role="button" tabindex="0" aria-expanded="false" aria-controls="weave-settings-content">
+            <b><span aria-hidden="true">🧶</span> 위브</b>
+            <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down" aria-hidden="true"></div>
+        </div>
+        <div class="inline-drawer-content" id="weave-settings-content">
+            <div class="weave-row">
+                <label>위브세트 GitHub 저장소 <input class="text_pole" placeholder="소유자/저장소" data-repo></label>
+                <button type="button" class="menu_button" data-load>목록 불러오기</button>
+            </div>
+            <div class="weave-row">
+                <label>프리셋 <select data-preset></select></label>
+                <label>가져온 사본 <select data-copy></select></label>
+            </div>
+            <div class="weave-row">
+                <button type="button" class="menu_button" data-new>새 프리셋으로 가져오기</button>
+                <button type="button" class="menu_button" data-update>가져온 프리셋 업데이트</button>
+            </div>
+            <button type="button" class="menu_button" data-kit>위브키트 업데이트</button>
+            <p role="status"></p>
+        </div>`;
+    const header = panel.querySelector('.inline-drawer-header');
+    header.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        header.click();
+    });
+    jQuery(panel).on('inline-drawer-toggle', () => {
+        header.setAttribute('aria-expanded', String(header.querySelector('.inline-drawer-icon').classList.contains('up')));
+    });
     const repository = panel.querySelector('[data-repo]');
     const presets = panel.querySelector('[data-preset]');
     const copies = panel.querySelector('[data-copy]');
