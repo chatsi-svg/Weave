@@ -1,4 +1,4 @@
-import { catalogPath, defaultRepository, lorebookPath, presetPath, readCatalog, readPreset, responseJson } from './docs/protocol.js';
+import { catalogPath, defaultRepository, distributionBranch, lorebookPath, presetPath, readCatalog, readPreset, responseJson } from './docs/protocol.js';
 import { saveLorebook } from './lorebooks.js';
 import { canRestartWeaveKit, updateWeaveKit } from './weave-kit-update.js';
 
@@ -74,6 +74,7 @@ function start() {
     const kitRestartButton = panel.querySelector('[data-kit-restart]');
     const buttons = [loadButton, newButton, lorebookButton, kitButton, kitRestartButton];
     let catalog;
+    let catalogCommit;
     let busy = false;
 
     const manager = () => {
@@ -98,11 +99,17 @@ function start() {
             buttons.forEach(button => { button.disabled = false; });
         }
     }
-    async function read(path) {
-        return responseJson(await fetch(`https://raw.githubusercontent.com/${defaultRepository}/main/${path}`, { cache: 'no-store' }));
+    async function read(path, commit = catalogCommit) {
+        return responseJson(await fetch(`https://raw.githubusercontent.com/${defaultRepository}/${commit}/${path}`, { cache: 'no-store' }));
     }
     async function load() {
-        catalog = readCatalog(await read(catalogPath));
+        const refUrl = new URL(`https://api.github.com/repos/${defaultRepository}/git/ref/heads/${distributionBranch}`);
+        refUrl.searchParams.set('_', String(Date.now()));
+        const ref = await responseJson(await fetch(refUrl, { cache: 'no-store' }));
+        const commit = ref.object?.sha;
+        if (!/^[a-f0-9]{40}$/.test(commit)) throw Error('GitHub에서 최신 배포 버전을 확인하지 못했어요.');
+        catalog = readCatalog(await read(catalogPath, commit));
+        catalogCommit = commit;
         populate(presets, '프리셋 선택', catalog.presets);
         populate(lorebooks, '로어북 선택', catalog.lorebooks);
         return `프리셋 ${presets.options.length - 1}개 · 로어북 ${lorebooks.options.length - 1}개`;
