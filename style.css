@@ -1,4 +1,19 @@
-.weave-panel { padding: .75rem; }
-.weave-panel summary { cursor: pointer; font-weight: bold; }
-.weave-panel label { display: grid; gap: .25rem; margin-top: .65rem; }
-.weave-panel input, .weave-panel select { width: 100%; }
+.weave-panel .weave-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: .35rem .5rem;
+    margin-block: .5rem;
+}
+
+.weave-panel .weave-row label {
+    display: grid;
+    flex: 1 1 10rem;
+    gap: .25rem;
+    min-width: 0;
+}
+
+.weave-panel .weave-row input,
+.weave-panel .weave-row select { width: 100%; min-width: 0; }
+
+.weave-panel .weave-row .menu_button { margin: 0; }
