@@ -1,5 +1,6 @@
 export const catalogPath = 'weave-catalog.json';
 export const defaultRepository = 'chatsi-svg/Weave';
+export const distributionBranch = 'distribution';
 export const presetPath = (id, version) => `presets/${id}/v${version}.json`;
 export const lorebookPath = (id, version) => `lorebooks/${id}/v${version}.json`;
 export const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
