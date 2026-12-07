@@ -16,4 +16,12 @@
 .weave-panel .weave-row input,
 .weave-panel .weave-row select { width: 100%; min-width: 0; }
 
-.weave-panel .weave-row .menu_button { margin: 0; }
+.weave-panel .inline-drawer-content .weave-row .menu_button {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: max-content;
+    margin: 0;
+    white-space: nowrap;
+    word-break: keep-all;
+    overflow-wrap: normal;
+}

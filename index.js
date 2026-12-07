@@ -1,14 +1,14 @@
-import { catalogPath, presetPath, repositoryPattern, readCatalog, readPreset, responseJson } from './docs/protocol.js';
+import { catalogPath, defaultRepository, lorebookPath, presetPath, readCatalog, readPreset, responseJson } from './docs/protocol.js';
+import { saveLorebook } from './lorebooks.js';
 import { updateWeaveKit } from './weave-kit-update.js';
 
 const context = SillyTavern.getContext();
-const settings = context.extensionSettings.weave ??= { repository: '' };
+const settings = context.extensionSettings.weave ??= {};
 const fold = name => name.normalize('NFKC').toLocaleLowerCase();
-const marker = preset => preset?.extensions?.weave;
 
-function presetName(title, names) {
+function availableName(title, names, fallback) {
     const cleaned = title.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 90).replace(/[. ]+$/, '');
-    const base = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(cleaned) ? `위브 ${cleaned}` : cleaned || '위브 프리셋';
+    const base = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(cleaned) ? `위브 ${cleaned}` : cleaned || fallback;
     const used = new Set(names.map(fold));
     let name = base;
     for (let number = 2; used.has(fold(name)); number++) name = `${base} (${number})`;
@@ -25,18 +25,17 @@ function start() {
         </div>
         <div class="inline-drawer-content" id="weave-settings-content">
             <div class="weave-row">
-                <label>위브세트 GitHub 저장소 <input class="text_pole" placeholder="소유자/저장소" data-repo></label>
-                <button type="button" class="menu_button" data-load>목록 불러오기</button>
+                <button type="button" class="menu_button" data-load>목록 새로고침</button>
+                <button type="button" class="menu_button" data-kit>위브키트 업데이트</button>
             </div>
             <div class="weave-row">
                 <label>프리셋 <select data-preset></select></label>
-                <label>가져온 사본 <select data-copy></select></label>
+                <button type="button" class="menu_button" data-new>새 프리셋으로 받기</button>
             </div>
             <div class="weave-row">
-                <button type="button" class="menu_button" data-new>새 프리셋으로 가져오기</button>
-                <button type="button" class="menu_button" data-update>가져온 프리셋 업데이트</button>
+                <label>로어북 <select data-lorebook></select></label>
+                <button type="button" class="menu_button" data-lorebook-save>로어북 받기</button>
             </div>
-            <button type="button" class="menu_button" data-kit>위브키트 업데이트</button>
             <details>
                 <summary>위브키트 서버 플러그인 첫 설정 · 서버 재시작</summary>
                 <p>구형 플러그인을 쓰는 서버는 관리자가 실리태번 설치 폴더에서 아래 명령을 한 번 실행해 주세요.</p>
@@ -57,100 +56,71 @@ function start() {
         event.preventDefault();
         header.click();
     });
-    jQuery(panel).on('inline-drawer-toggle', () => {
-        header.setAttribute('aria-expanded', String(header.querySelector('.inline-drawer-icon').classList.contains('up')));
-    });
-    const repository = panel.querySelector('[data-repo]');
     const presets = panel.querySelector('[data-preset]');
-    const copies = panel.querySelector('[data-copy]');
+    const lorebooks = panel.querySelector('[data-lorebook]');
     const status = panel.querySelector('[role=status]');
     const loadButton = panel.querySelector('[data-load]');
     const newButton = panel.querySelector('[data-new]');
-    const updateButton = panel.querySelector('[data-update]');
+    const lorebookButton = panel.querySelector('[data-lorebook-save]');
     const kitButton = panel.querySelector('[data-kit]');
-    const buttons = [loadButton, newButton, updateButton, kitButton];
-    let entries = [];
-    let loadedRepository = '';
-    repository.value = settings.repository;
+    const buttons = [loadButton, newButton, lorebookButton, kitButton];
+    let catalog;
+    let busy = false;
 
     const manager = () => {
         const result = context.getPresetManager('openai');
         if (!result) throw Error('실리태번의 Chat Completion 프리셋 관리자를 열 수 없어요.');
         return result;
     };
-    const selected = () => entries.find(entry => entry.id === presets.value);
-    const findCopies = (entry, presetManager) => {
-        const { presets: records, preset_names: names } = presetManager.getPresetList();
-        return presetManager.getAllPresets().flatMap(name => {
-            const saved = marker(records[names[name]]);
-            return saved?.repository === loadedRepository && saved?.id === entry?.id && saved.copyId
-                ? [{ name, ...saved }] : [];
-        });
-    };
-    function showCopies() {
-        copies.replaceChildren(new Option('사본 선택', ''));
-        const entry = selected();
-        if (!entry) return;
-        for (const copy of findCopies(entry, manager())) {
-            copies.add(new Option(`${copy.name} · 버전 ${copy.version}`, copy.name));
-        }
-    }
-    function invalidate() {
-        entries = [];
-        loadedRepository = '';
-        presets.replaceChildren(new Option('프리셋 선택', ''));
-        copies.replaceChildren(new Option('사본 선택', ''));
-    }
+    const populate = (select, label, entries) => select.replaceChildren(new Option(label, ''), ...entries
+        .filter(entry => !entry.deleted)
+        .map(entry => new Option(`${entry.title} · 버전 ${entry.version} · ${entry.id.slice(0, 8)}`, entry.id)));
+    populate(presets, '프리셋 선택', []);
+    populate(lorebooks, '로어북 선택', []);
     async function run(action) {
+        if (busy) return;
+        busy = true;
         buttons.forEach(button => { button.disabled = true; });
-        repository.disabled = true;
         status.textContent = '처리 중…';
         try { status.textContent = await action(); }
         catch (error) { status.textContent = error.message; }
         finally {
+            busy = false;
             buttons.forEach(button => { button.disabled = false; });
-            repository.disabled = false;
         }
     }
     async function read(path) {
-        return responseJson(await fetch(`https://raw.githubusercontent.com/${loadedRepository}/main/${path}`, { cache: 'no-store' }));
+        return responseJson(await fetch(`https://raw.githubusercontent.com/${defaultRepository}/main/${path}`, { cache: 'no-store' }));
     }
     async function load() {
-        const source = repository.value.trim().replace(/^https:\/\/github\.com\//i, '').replace(/\/$/, '').replace(/\.git$/i, '');
-        invalidate();
-        if (!repositoryPattern.test(source)) throw Error('GitHub 저장소 주소를 확인해 주세요.');
-        loadedRepository = source.toLowerCase();
-        entries = readCatalog(await read(catalogPath)).presets.filter(entry => !entry.deleted);
-        for (const entry of entries) presets.add(new Option(`${entry.title} · 버전 ${entry.version} · ${entry.id.slice(0, 8)}`, entry.id));
-        settings.repository = source;
-        context.saveSettingsDebounced();
-        return `${entries.length}개 프리셋을 찾았어요.`;
+        catalog = readCatalog(await read(catalogPath));
+        populate(presets, '프리셋 선택', catalog.presets);
+        populate(lorebooks, '로어북 선택', catalog.lorebooks);
+        return `프리셋 ${presets.options.length - 1}개 · 로어북 ${lorebooks.options.length - 1}개`;
     }
-    async function save(updating) {
-        const entry = selected();
+    async function savePreset() {
+        const entry = catalog?.presets.find(item => !item.deleted && item.id === presets.value);
         if (!entry) throw Error('목록을 불러온 뒤 프리셋을 선택해 주세요.');
         const presetManager = manager();
-        const copy = updating && findCopies(entry, presetManager).find(candidate => candidate.name === copies.value);
-        if (updating && !copy) throw Error('이 위브세트에서 가져온 사본을 선택해 주세요.');
-        if (copy && copy.version >= entry.version) return '이미 최신 버전이에요.';
-        if (copy && !window.confirm(`“${copy.name}”을 버전 ${entry.version}(으)로 덮어쓸까요?`)) return '업데이트를 취소했어요.';
         const preset = readPreset(await read(presetPath(entry.id, entry.version)));
-        const name = copy?.name ?? presetName(entry.title, presetManager.getAllPresets());
-        preset.extensions = { ...preset.extensions, weave: {
-            repository: loadedRepository,
-            id: entry.id,
-            copyId: copy?.copyId ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join(''),
-            version: entry.version,
-        }};
+        const name = availableName(entry.title, presetManager.getAllPresets(), '위브 프리셋');
+        const previous = presetManager.getSelectedPreset();
         await presetManager.savePreset(name, preset);
-        showCopies();
+        if (previous !== undefined && previous !== null) await presetManager.selectPreset(previous);
         return `“${name}” 버전 ${entry.version} 저장 완료.`;
     }
-    repository.addEventListener('input', invalidate);
-    presets.addEventListener('change', showCopies);
+    jQuery(panel).on('inline-drawer-toggle', () => {
+        const open = header.querySelector('.inline-drawer-icon').classList.contains('up');
+        header.setAttribute('aria-expanded', String(open));
+        if (open && !catalog) void run(load);
+    });
     loadButton.addEventListener('click', () => run(load));
-    newButton.addEventListener('click', () => run(() => save(false)));
-    updateButton.addEventListener('click', () => run(() => save(true)));
+    newButton.addEventListener('click', () => run(savePreset));
+    lorebookButton.addEventListener('click', () => run(() => {
+        const entry = catalog?.lorebooks.find(item => !item.deleted && item.id === lorebooks.value);
+        if (!entry) throw Error('목록에서 로어북을 선택해 주세요.');
+        return saveLorebook({ context, settings, entry, availableName, download: () => read(lorebookPath(entry.id, entry.version)) });
+    }));
     kitButton.addEventListener('click', () => run(() => updateWeaveKit(context)));
     document.querySelector('#extensions_settings')?.append(panel);
 }
