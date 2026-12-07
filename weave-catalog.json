@@ -1,5 +1,17 @@
 {
   "schema": 1,
-  "presets": [],
-  "lorebooks": []
+  "presets": [
+    {
+      "id": "34951c1e-d225-405e-af53-f797764d5a5f",
+      "title": "WEAVE 통합 261128 (5)",
+      "version": 1
+    }
+  ],
+  "lorebooks": [
+    {
+      "id": "2d7818ee-e530-41f8-836c-efb09927753e",
+      "title": "0.위브 구동 로어북",
+      "version": 1
+    }
+  ]
 }
