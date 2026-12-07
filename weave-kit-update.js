@@ -1,7 +1,42 @@
 const officialRemote = /^(?:https:\/\/github\.com\/|git@github\.com:)chatsi-svg\/-weave-kit(?:\.git)?\/?$/i;
 const extensionNames = new Set(['-weave-kit', 'weave-kit']);
+const pluginApi = '/api/plugins/weave-kit';
 
-export async function updateWeaveKit(context) {
+async function restartStatus() {
+    const status = await fetch(`${pluginApi}/restart/status`, { cache: 'no-store', signal: AbortSignal.timeout(2500) });
+    if (!status.ok) return null;
+    return status.json();
+}
+
+export async function canRestartWeaveKit() {
+    try { return (await restartStatus())?.canRestart === true; }
+    catch { return false; }
+}
+
+async function restartWeaveKit(post, onStatus) {
+    const response = await post(`${pluginApi}/restart`);
+    if (!response.ok) return '자동 재시작 요청이 거절됐어요. 실리태번을 직접 재시작해 주세요.';
+    const started = await response.json();
+    if (started.status === 'current') return '실리태번은 이미 새 플러그인을 실행 중이에요.';
+    if (started.status !== 'restarting' || !started.bootId) return '재시작 요청을 확인하지 못했어요.';
+    onStatus('실리태번 재시작 중…');
+    const deadline = Date.now() + 60000;
+    while (Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        try {
+            const status = await restartStatus();
+            if (status?.bootId && status.bootId !== started.bootId) {
+                window.location.reload();
+                return '실리태번 재시작 완료.';
+            }
+        } catch {
+            // The connection can drop until SillyTavern is back.
+        }
+    }
+    return '실리태번이 다시 켜졌는지 확인하지 못했어요. 실행 상태를 확인한 뒤 새로고침해 주세요.';
+}
+
+export async function updateWeaveKit(context, { restart = false, onStatus = () => {} } = {}) {
     const post = (path, body = {}) => fetch(path, {
         method: 'POST',
         headers: context.getRequestHeaders(),
@@ -34,12 +69,15 @@ export async function updateWeaveKit(context) {
     const result = await update.json();
     const extensionStatus = result.isUpToDate ? '확장은 최신 상태예요.' : '확장 업데이트 완료. 새로고침하면 적용돼요.';
     try {
-        const plugin = await post('/api/plugins/weave-kit/update');
+        const plugin = await post(`${pluginApi}/update`);
         if (plugin.status === 403) return `${extensionStatus} 서버 플러그인은 실리 관리자 계정으로 갱신할 수 있어요.`;
         if (plugin.status === 404) return `${extensionStatus} 서버에서 최신 위브키트 설치기를 한 번 실행하고 재시작해 주세요.`;
         if (!plugin.ok) return `${extensionStatus} 서버 플러그인 업데이트 실패 (HTTP ${plugin.status}). 서버 로그를 확인해 주세요.`;
         const server = await plugin.json();
-        if (server.restartRequired) return `${extensionStatus} 서버 플러그인이 내려받아졌어요. 실리태번 서버를 재시작해 주세요.`;
+        if (server.restartRequired) {
+            if (restart) return `${extensionStatus} ${await restartWeaveKit(post, onStatus)}`;
+            return `${extensionStatus} 서버 플러그인이 내려받아졌어요. 실리태번을 재시작해 주세요.`;
+        }
         if (server.status === 'current') return `${extensionStatus} 서버 플러그인도 최신 상태예요.`;
         return `${extensionStatus} 서버에서 최신 위브키트 설치기를 한 번 실행하고 재시작해 주세요.`;
     } catch {

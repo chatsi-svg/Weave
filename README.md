@@ -7,6 +7,8 @@
 3. **새 프리셋으로 받기**를 누를 때마다 실리에 새 프리셋이 추가돼요.
 4. **로어북 받기**는 첫 다운로드에서 로어북을 저장하고 모든 채팅의 활성화된 월드 인포에 추가해요. 같은 고유번호로 다시 받으면 기존 위브 로어북을 교체할지 확인해요. 기존 이름과 활성화 상태는 유지돼요.
 
+**🔒 비밀번호 배포**는 공개 배포와 별도로 표시돼요. 배포 서버가 연결되면 사용할 수 있어요.
+
 ## 위브키트 플러그인 업데이트
 
 구형 위브키트 서버 플러그인을 사용 중이라면 **서버마다 관리자 한 명이 아래 명령을 한 번만** 실행하면 돼요. 실리태번이 실제로 돌아가는 기기의 터미널에서, `server.js`가 있는 실리태번 폴더를 열어 실행하세요.
@@ -14,18 +16,21 @@
 **Windows PowerShell**
 
 ```powershell
-npx.cmd -y https://github.com/chatsi-svg/-weave-kit/archive/cdea3c41cf018444c83b4ebf188207fb60be8490.tar.gz
+npx.cmd -y https://github.com/chatsi-svg/-weave-kit/archive/cfdcbc3ceeadff449b01ae4b750429c6e9ce3ab5.tar.gz
 ```
 
 **Linux · macOS · Termux**
 
 ```sh
-npx -y https://github.com/chatsi-svg/-weave-kit/archive/cdea3c41cf018444c83b4ebf188207fb60be8490.tar.gz
+npx -y https://github.com/chatsi-svg/-weave-kit/archive/cfdcbc3ceeadff449b01ae4b750429c6e9ce3ab5.tar.gz
 ```
 
 실리태번의 서버 플러그인 설정(`config.yaml`의 `enableServerPlugins: true`)을 확인하고, 설치가 끝나면 서버를 재시작하세요. 그다음부터는 실리 관리자 계정으로 **확장 → 🧶 위브 → 위브키트 업데이트**를 누르면 확장과 서버 플러그인을 자동으로 내려받아요. 확장은 브라우저를 새로고침하면 적용되고, 서버 플러그인은 새 버전을 받은 경우에만 서버를 재시작하면 적용돼요.
 
 ### 실리태번 서버 재시작
+
+실리가 종료되면 자동으로 다시 띄워주는 환경이라면, 실리태번 서버 환경 변수에 `WEAVE_KIT_AUTO_RESTART=1`을 설정하고 한 번 재시작하세요. 이후 **위브키트 업데이트 + 실리 재시작** 버튼이 표시돼요. 새 플러그인이 내려받아졌을 때만 실리를 재시작하고, 다시 켜지면 화면을 새로고침해요. 계정 기능이 꺼진 개인 실리는 평소 쓰는 화면에서 버튼을 누르면 돼요.
+
 
 - **Windows에서 직접 실행 중** — 실리태번 서버 콘솔에서 `Ctrl+C`를 눌러 종료한 다음 실리태번 폴더의 `Start.bat`를 다시 실행하세요.
 - **Linux · macOS · Termux에서 직접 실행 중** — 서버가 돌아가는 터미널에서 `Ctrl+C`를 누른 뒤 실리태번 폴더에서 `./start.sh`를 다시 실행하세요.

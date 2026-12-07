@@ -25,3 +25,8 @@
     word-break: keep-all;
     overflow-wrap: normal;
 }
+
+.weave-panel [data-kit-restart][hidden] { display: none; }
+
+.weave-panel .weave-distribution { margin-block: .65rem; padding-block-start: .5rem; border-top: 1px solid var(--SmartThemeBorderColor); }
+.weave-panel .weave-distribution p { margin: .35rem 0; }
