@@ -49,5 +49,11 @@
       "deleted": true
     }
   ],
-  "quickReplies": []
+  "quickReplies": [
+    {
+      "id": "a108dcd2-f150-4f77-b3d0-accd3647db20",
+      "title": "전개 방식",
+      "version": 1
+    }
+  ]
 }
