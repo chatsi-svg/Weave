@@ -1,4 +1,4 @@
-import { catalogPath, defaultRepository, distributionBranch, lorebookPath, presetPath, readCatalog, readPreset, responseJson } from './docs/protocol.js';
+import { catalogPath, defaultRepository, distributionBranch, lorebookPath, presetPath, quickReplyPath, readCatalog, readPreset, readQuickReply, responseJson } from './docs/protocol.js';
 import { saveLorebook } from './lorebooks.js';
 import { canRestartWeaveKit, updateWeaveKit } from './weave-kit-update.js';
 
@@ -43,6 +43,11 @@ function start() {
                     <button type="button" class="menu_button" data-lorebook-save>로어북 받기</button>
                 </div>
                 <small>처음 가져오면 모든 채팅에 로어북이 자동으로 활성화돼요.</small>
+                <div class="weave-row">
+                    <label>빠른 응답 세트 <select data-quick-reply></select></label>
+                    <button type="button" class="menu_button" data-quick-reply-save>새 세트로 받기</button>
+                </div>
+                <small>새 세트로 저장돼요. 새로고침 후 빠른 응답에서 직접 선택해 사용하세요.</small>
             </section>
             <details>
                 <summary>위브키트 서버 플러그인 첫 설정 · 서버 재시작</summary>
@@ -66,13 +71,15 @@ function start() {
     });
     const presets = panel.querySelector('[data-preset]');
     const lorebooks = panel.querySelector('[data-lorebook]');
+    const quickReplies = panel.querySelector('[data-quick-reply]');
     const status = panel.querySelector('[role=status]');
     const loadButton = panel.querySelector('[data-load]');
     const newButton = panel.querySelector('[data-new]');
     const lorebookButton = panel.querySelector('[data-lorebook-save]');
+    const quickReplyButton = panel.querySelector('[data-quick-reply-save]');
     const kitButton = panel.querySelector('[data-kit]');
     const kitRestartButton = panel.querySelector('[data-kit-restart]');
-    const buttons = [loadButton, newButton, lorebookButton, kitButton, kitRestartButton];
+    const buttons = [loadButton, newButton, lorebookButton, quickReplyButton, kitButton, kitRestartButton];
     let catalog;
     let catalogCommit;
     let busy = false;
@@ -87,6 +94,7 @@ function start() {
         .map(entry => new Option(entry.title, entry.id)));
     populate(presets, '프리셋 선택', []);
     populate(lorebooks, '로어북 선택', []);
+    populate(quickReplies, '빠른 응답 세트 선택', []);
     async function run(action) {
         if (busy) return;
         busy = true;
@@ -112,7 +120,8 @@ function start() {
         catalogCommit = commit;
         populate(presets, '프리셋 선택', catalog.presets);
         populate(lorebooks, '로어북 선택', catalog.lorebooks);
-        return `프리셋 ${presets.options.length - 1}개 · 로어북 ${lorebooks.options.length - 1}개`;
+        populate(quickReplies, '빠른 응답 세트 선택', catalog.quickReplies);
+        return `프리셋 ${presets.options.length - 1}개 · 로어북 ${lorebooks.options.length - 1}개 · 빠른 응답 세트 ${quickReplies.options.length - 1}개`;
     }
     async function savePreset() {
         const entry = catalog?.presets.find(item => !item.deleted && item.id === presets.value);
@@ -139,6 +148,23 @@ function start() {
         const entry = catalog?.lorebooks.find(item => !item.deleted && item.id === lorebooks.value);
         if (!entry) throw Error('목록에서 로어북을 선택해 주세요.');
         return saveLorebook({ context, settings, entry, availableName, download: () => read(lorebookPath(entry.id, entry.version)) });
+    }));
+    quickReplyButton.addEventListener('click', () => run(async () => {
+        const entry = catalog?.quickReplies.find(item => !item.deleted && item.id === quickReplies.value);
+        if (!entry) throw Error('목록에서 빠른 응답 세트를 선택해 주세요.');
+        const set = readQuickReply(await read(quickReplyPath(entry.id, entry.version)));
+        const headers = context.getRequestHeaders();
+        const settings = await responseJson(await fetch('/api/settings/get', {
+            method: 'POST', headers, body: '{}', cache: 'no-store',
+        }));
+        if (!Array.isArray(settings.quickReplyPresets)) throw Error('실리태번의 빠른 응답 세트 목록을 읽지 못했어요.');
+        const names = settings.quickReplyPresets.map(item => item?.name).filter(name => typeof name === 'string');
+        const name = availableName(entry.title, names, '위브 빠른 응답');
+        const response = await fetch('/api/quick-replies/save', {
+            method: 'POST', headers, body: JSON.stringify({ ...set, name }),
+        });
+        if (!response.ok) throw Error(`빠른 응답 세트를 저장하지 못했어요 (HTTP ${response.status}).`);
+        return `“${name}” 세트를 저장했어요. 새로고침 후 빠른 응답에서 선택하세요.`;
     }));
     kitButton.addEventListener('click', () => run(() => updateWeaveKit(context)));
     kitRestartButton.addEventListener('click', () => {
