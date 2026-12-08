@@ -2,10 +2,9 @@
   "schema": 1,
   "presets": [
     {
-      "id": "34951c1e-d225-405e-af53-f797764d5a5f",
-      "title": "WEAVE 통합 261128 (5)",
-      "version": 1,
-      "deleted": true
+      "id": "1e34cdbd-d149-4852-bce3-677b1a00f0ee",
+      "title": "WEAVE 통합_배포261203(cot X)",
+      "version": 1
     },
     {
       "id": "132f7a55-65ea-4655-b363-46cf4220e34b",
@@ -13,14 +12,15 @@
       "version": 1
     },
     {
-      "id": "1e34cdbd-d149-4852-bce3-677b1a00f0ee",
-      "title": "WEAVE 통합_배포261203(cot X)",
-      "version": 1
-    },
-    {
       "id": "1354bc61-c3a1-42f9-9409-c0eaca547075",
       "title": "WEAVE 통합_배포 261207",
       "version": 1
+    },
+    {
+      "id": "34951c1e-d225-405e-af53-f797764d5a5f",
+      "title": "WEAVE 통합 261128 (5)",
+      "version": 1,
+      "deleted": true
     },
     {
       "id": "259dcf03-0d07-4e6a-92d5-c6bb177288db",
@@ -31,15 +31,16 @@
   ],
   "lorebooks": [
     {
+      "id": "6f4a134d-edb7-4e6f-bcdf-52e25a0ad1c6",
+      "title": "위브 로어북",
+      "version": 1
+    },
+    {
       "id": "2d7818ee-e530-41f8-836c-efb09927753e",
       "title": "0.위브 구동 로어북",
       "version": 1,
       "deleted": true
-    },
-    {
-      "id": "6f4a134d-edb7-4e6f-bcdf-52e25a0ad1c6",
-      "title": "위브 로어북",
-      "version": 1
     }
-  ]
+  ],
+  "quickReplies": []
 }
