@@ -55,5 +55,12 @@
       "title": "전개 방식",
       "version": 1
     }
+  ],
+  "promptPatches": [
+    {
+      "id": "350e27ca-99e9-4be0-a9df-bccf3f8205c1",
+      "title": "WEAVE 통합_배포261208 수정묶음",
+      "version": 1
+    }
   ]
 }

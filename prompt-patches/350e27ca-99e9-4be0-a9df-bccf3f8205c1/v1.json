@@ -1,0 +1,1 @@
+{"format":"weave-prompt-patch","version":1,"operations":[{"action":"add","id":"dfc4192a-fe5d-4838-9eda-5592eeebae6c","title":"연습용","role":"system","content":"안녕","after":"843d9fca-2ecc-4793-bba7-19cf9c20eb5d"}]}
