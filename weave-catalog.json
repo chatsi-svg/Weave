@@ -60,7 +60,8 @@
     {
       "id": "350e27ca-99e9-4be0-a9df-bccf3f8205c1",
       "title": "테스트용조각",
-      "version": 1
+      "version": 1,
+      "deleted": true
     },
     {
       "id": "8e759a97-8157-4a85-87dd-ecc7387a2c9f",
