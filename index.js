@@ -47,7 +47,7 @@ function start() {
                     <label>빠른 응답 세트 <select data-quick-reply></select></label>
                     <button type="button" class="menu_button" data-quick-reply-save>새 세트로 받기</button>
                 </div>
-                <small>새 세트로 저장돼요. 새로고침 후 빠른 응답에서 직접 선택해 사용하세요.</small>
+                <small>새 세트로 저장돼요. 빠른 응답에서 직접 선택해 사용하세요.</small>
             </section>
             <details>
                 <summary>위브키트 서버 플러그인 첫 설정 · 서버 재시작</summary>
@@ -154,14 +154,28 @@ function start() {
         if (!entry) throw Error('목록에서 빠른 응답 세트를 선택해 주세요.');
         const set = readQuickReply(await read(quickReplyPath(entry.id, entry.version)));
         const headers = context.getRequestHeaders();
-        const settings = await responseJson(await fetch('/api/settings/get', {
+        const readSettings = async () => responseJson(await fetch('/api/settings/get', {
             method: 'POST', headers, body: '{}', cache: 'no-store',
         }));
+        const settings = await readSettings();
         if (!Array.isArray(settings.quickReplyPresets)) throw Error('실리태번의 빠른 응답 세트 목록을 읽지 못했어요.');
         const names = settings.quickReplyPresets.map(item => item?.name).filter(name => typeof name === 'string');
         const name = availableName(entry.title, names, '위브 빠른 응답');
+        const data = { ...set, name };
+        const input = document.querySelector('#qr--set-importFile');
+        if (input && typeof DataTransfer === 'function') {
+            const transfer = new DataTransfer();
+            transfer.items.add(new File([JSON.stringify(data)], `${name}.json`, { type: 'application/json' }));
+            input.files = transfer.files;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            const deadline = Date.now() + 6000;
+            while (input.files.length && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 100));
+            const saved = (await readSettings()).quickReplyPresets?.some(item => item?.name === name);
+            if (!saved) throw Error('빠른 응답에서 세트 저장을 확인하지 못했어요. 빠른 응답 설정을 확인해 주세요.');
+            return `“${name}” 세트를 저장했어요. 확장 → 빠른 응답에서 선택하세요.`;
+        }
         const response = await fetch('/api/quick-replies/save', {
-            method: 'POST', headers, body: JSON.stringify({ ...set, name }),
+            method: 'POST', headers, body: JSON.stringify(data),
         });
         if (!response.ok) throw Error(`빠른 응답 세트를 저장하지 못했어요 (HTTP ${response.status}).`);
         return `“${name}” 세트를 저장했어요. 새로고침 후 빠른 응답에서 선택하세요.`;
