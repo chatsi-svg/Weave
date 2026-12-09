@@ -30,3 +30,8 @@
 
 .weave-panel .weave-distribution { margin-block: .65rem; padding-block-start: .5rem; border-top: 1px solid var(--SmartThemeBorderColor); }
 .weave-panel .weave-distribution p { margin: .35rem 0; }
+.weave-patch-dialog { width: min(38rem, calc(100vw - 2rem)); color: var(--SmartThemeBodyColor); background: var(--SmartThemeBlurTintColor); border: 1px solid var(--SmartThemeBorderColor); border-radius: 10px; padding: 1rem; }
+.weave-patch-dialog::backdrop { background: #0008; }
+.weave-patch-dialog label { display: grid; gap: .3rem; margin-block: .5rem; }
+.weave-patch-dialog .weave-row { display: flex; flex-wrap: wrap; gap: .4rem; }
+.weave-patch-dialog .menu_button { white-space: nowrap; width: auto; }
