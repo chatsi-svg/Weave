@@ -1,4 +1,4 @@
-import { catalogPath, defaultRepository, distributionBranch, lorebookPath, presetPath, quickReplyPath, readCatalog, readPreset, readQuickReply, responseJson } from './docs/protocol.js';
+import { applyPromptPatch, catalogPath, defaultRepository, distributionBranch, lorebookPath, presetPath, promptLayout, promptPatchPath, quickReplyPath, readCatalog, readPreset, readPromptPatch, readQuickReply, responseJson } from './docs/protocol.js';
 import { saveLorebook } from './lorebooks.js';
 import { canRestartWeaveKit, updateWeaveKit } from './weave-kit-update.js';
 
@@ -48,6 +48,10 @@ function start() {
                     <button type="button" class="menu_button" data-quick-reply-save>새 세트로 받기</button>
                 </div>
                 <small>새 세트로 저장돼요. 빠른 응답에서 직접 선택해 사용하세요.</small>
+                <div class="weave-row">
+                    <label>프롬프트 수정묶음 <select data-prompt-patch></select></label>
+                    <button type="button" class="menu_button" data-prompt-patch-open>적용 미리보기</button>
+                </div>
             </section>
             <details>
                 <summary>위브키트 서버 플러그인 첫 설정 · 서버 재시작</summary>
@@ -72,14 +76,16 @@ function start() {
     const presets = panel.querySelector('[data-preset]');
     const lorebooks = panel.querySelector('[data-lorebook]');
     const quickReplies = panel.querySelector('[data-quick-reply]');
+    const promptPatches = panel.querySelector('[data-prompt-patch]');
     const status = panel.querySelector('[role=status]');
     const loadButton = panel.querySelector('[data-load]');
     const newButton = panel.querySelector('[data-new]');
     const lorebookButton = panel.querySelector('[data-lorebook-save]');
     const quickReplyButton = panel.querySelector('[data-quick-reply-save]');
+    const patchButton = panel.querySelector('[data-prompt-patch-open]');
     const kitButton = panel.querySelector('[data-kit]');
     const kitRestartButton = panel.querySelector('[data-kit-restart]');
-    const buttons = [loadButton, newButton, lorebookButton, quickReplyButton, kitButton, kitRestartButton];
+    const buttons = [loadButton, newButton, lorebookButton, quickReplyButton, patchButton, kitButton, kitRestartButton];
     let catalog;
     let catalogCommit;
     let busy = false;
@@ -95,6 +101,7 @@ function start() {
     populate(presets, '프리셋 선택', []);
     populate(lorebooks, '로어북 선택', []);
     populate(quickReplies, '빠른 응답 세트 선택', []);
+    populate(promptPatches, '수정묶음 선택', []);
     async function run(action) {
         if (busy) return;
         busy = true;
@@ -121,6 +128,7 @@ function start() {
         populate(presets, '프리셋 선택', catalog.presets);
         populate(lorebooks, '로어북 선택', catalog.lorebooks);
         populate(quickReplies, '빠른 응답 세트 선택', catalog.quickReplies);
+        populate(promptPatches, '수정묶음 선택', catalog.promptPatches);
         return `프리셋 ${presets.options.length - 1}개 · 로어북 ${lorebooks.options.length - 1}개 · 빠른 응답 세트 ${quickReplies.options.length - 1}개`;
     }
     async function savePreset() {
@@ -179,6 +187,113 @@ function start() {
         });
         if (!response.ok) throw Error(`빠른 응답 세트를 저장하지 못했어요 (HTTP ${response.status}).`);
         return `“${name}” 세트를 저장했어요. 새로고침 후 빠른 응답에서 선택하세요.`;
+    }));
+    patchButton.addEventListener('click', () => run(async () => {
+        const entry = catalog?.promptPatches.find(item => !item.deleted && item.id === promptPatches.value);
+        if (!entry) throw Error('목록에서 프롬프트 수정묶음을 선택해 주세요.');
+        const bundle = readPromptPatch(await read(promptPatchPath(entry.id, entry.version)));
+        const presetManager = manager();
+        const dialog = document.createElement('dialog');
+        dialog.className = 'weave-patch-dialog';
+        dialog.innerHTML = `<h3>어느 프리셋에 적용할까요?</h3>
+            <label>Chat Completion 프리셋 <select data-target></select></label>
+            <div data-positions></div>
+            <ul data-changes></ul>
+            <p data-message role="status"></p>
+            <div class="weave-row">
+                <button class="menu_button" type="button" data-apply disabled>이 프리셋에 적용</button>
+                <button class="menu_button" type="button" data-cancel>취소</button>
+            </div>`;
+        const target = dialog.querySelector('[data-target]');
+        const positions = dialog.querySelector('[data-positions]');
+        const list = dialog.querySelector('[data-changes]');
+        const message = dialog.querySelector('[data-message]');
+        const apply = dialog.querySelector('[data-apply]');
+        const cancel = dialog.querySelector('[data-cancel]');
+        const choices = new Map();
+        let preview;
+        let baseline;
+        function getTarget() {
+            const { presets: data, preset_names: names } = presetManager.getPresetList();
+            return Object.hasOwn(names, target.value) ? data[names[target.value]] : null;
+        }
+        function refresh() {
+            apply.disabled = true;
+            preview = null;
+            list.replaceChildren();
+            message.textContent = '';
+            if (!target.value) return;
+            try {
+                const current = getTarget();
+                baseline = JSON.stringify(current);
+                preview = applyPromptPatch(current, bundle, choices);
+                for (const note of preview.notes) {
+                    const item = document.createElement('li');
+                    item.textContent = note;
+                    list.append(item);
+                }
+                apply.disabled = false;
+            } catch (error) { message.textContent = error.message; }
+        }
+        target.replaceChildren(new Option('프리셋 선택', ''), ...presetManager.getAllPresets().map(name => new Option(name, name)));
+        target.addEventListener('change', () => {
+            choices.clear();
+            positions.replaceChildren();
+            if (target.value) {
+                try {
+                    const current = getTarget();
+                    const order = promptLayout(current);
+                    const names = new Map(current.prompts.map(prompt => [prompt.identifier, prompt.name]));
+                    for (const item of bundle.operations.filter(item => item.action === 'add' &&
+                        item.after !== null && !order.some(row => row.identifier === item.after))) {
+                        const label = document.createElement('label');
+                        label.textContent = `${item.title} 삽입 위치 `;
+                        const select = document.createElement('select');
+                        const options = order.map(row => new Option(`${names.get(row.identifier) ?? row.identifier} 뒤`, row.identifier));
+                        select.replaceChildren(new Option('위치 선택', ''), new Option('맨 끝', 'weave:end'), ...options);
+                        select.addEventListener('change', () => {
+                            if (select.value) choices.set(item.id, select.value === 'weave:end' ? null : select.value);
+                            else choices.delete(item.id);
+                            refresh();
+                        });
+                        label.append(select);
+                        positions.append(label);
+                    }
+                } catch {
+                    // The preview below reports unsupported layouts.
+                }
+            }
+            refresh();
+        });
+        let saving = false;
+        let result = '수정묶음 적용을 취소했어요.';
+        apply.addEventListener('click', async () => {
+            if (saving || !preview) return;
+            if (baseline !== JSON.stringify(getTarget())) {
+                refresh();
+                message.textContent = '프리셋이 바뀌었어요. 변경 안내를 다시 확인해 주세요.';
+                return;
+            }
+            saving = true;
+            apply.disabled = cancel.disabled = target.disabled = positions.inert = true;
+            try {
+                const previous = presetManager.getSelectedPreset();
+                await presetManager.savePreset(target.value, preview.preset);
+                if (previous !== undefined && previous !== null) await presetManager.selectPreset(previous);
+                result = `“${target.value}” 프리셋에 수정묶음을 적용했어요.`;
+                dialog.close();
+            } catch (error) {
+                message.textContent = error.message;
+                apply.disabled = cancel.disabled = target.disabled = positions.inert = false;
+            } finally { saving = false; }
+        });
+        cancel.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
+        document.body.append(dialog);
+        return new Promise(resolve => {
+            dialog.addEventListener('close', () => { dialog.remove(); resolve(result); }, { once: true });
+            dialog.showModal();
+        });
     }));
     kitButton.addEventListener('click', () => run(() => updateWeaveKit(context)));
     kitRestartButton.addEventListener('click', () => {
