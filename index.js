@@ -115,12 +115,14 @@ function start() {
         }
     }
     async function read(path, commit = catalogCommit) {
-        return responseJson(await fetch(`https://raw.githubusercontent.com/${defaultRepository}/${commit}/${path}`, { cache: 'no-store' }));
+        return responseJson(await fetch(`https://raw.githubusercontent.com/${defaultRepository}/${commit}/${path}`, {
+            cache: 'no-store', signal: AbortSignal.timeout(15000),
+        }));
     }
     async function load() {
         const refUrl = new URL(`https://api.github.com/repos/${defaultRepository}/git/ref/heads/${distributionBranch}`);
         refUrl.searchParams.set('_', String(Date.now()));
-        const ref = await responseJson(await fetch(refUrl, { cache: 'no-store' }));
+        const ref = await responseJson(await fetch(refUrl, { cache: 'no-store', signal: AbortSignal.timeout(15000) }));
         const commit = ref.object?.sha;
         if (!/^[a-f0-9]{40}$/.test(commit)) throw Error('GitHub에서 최신 배포 버전을 확인하지 못했어요.');
         catalog = readCatalog(await read(catalogPath, commit));
@@ -129,7 +131,7 @@ function start() {
         populate(lorebooks, '로어북 선택', catalog.lorebooks);
         populate(quickReplies, '빠른 응답 세트 선택', catalog.quickReplies);
         populate(promptPatches, '수정묶음 선택', catalog.promptPatches);
-        return `프리셋 ${presets.options.length - 1}개 · 로어북 ${lorebooks.options.length - 1}개 · 빠른 응답 세트 ${quickReplies.options.length - 1}개`;
+        return `프리셋 ${presets.options.length - 1}개 · 로어북 ${lorebooks.options.length - 1}개 · 빠른 응답 세트 ${quickReplies.options.length - 1}개 · 수정묶음 ${promptPatches.options.length - 1}개`;
     }
     async function savePreset() {
         const entry = catalog?.presets.find(item => !item.deleted && item.id === presets.value);
