@@ -1,16 +1,25 @@
 import { defaultRepository, readLorebook, responseJson } from './docs/protocol.js';
 
-const source = defaultRepository.toLowerCase();
-
 export async function saveLorebook({ context, settings, entry, download, availableName }) {
-    await context.updateWorldInfoList();
-    const names = context.getWorldInfoNames();
-    const read = async name => responseJson(await fetch('/api/worldinfo/get', {
-        method: 'POST',
-        headers: context.getRequestHeaders(),
-        body: JSON.stringify({ name }),
-        cache: 'no-store',
-    }));
+    const source = defaultRepository.toLowerCase();
+    const headers = context.getRequestHeaders();
+    const listNames = async () => {
+        const data = await responseJson(await fetch('/api/settings/get', {
+            method: 'POST', headers, body: '{}', cache: 'no-store',
+        }));
+        if (!Array.isArray(data.world_names)) throw Error('실리에서 로어북 목록을 읽지 못했어요.');
+        return data.world_names;
+    };
+    const names = await listNames();
+    const read = async name => {
+        const response = await fetch('/api/worldinfo/get', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ name }),
+            cache: 'no-store',
+        });
+        return response.status === 404 ? null : responseJson(response);
+    };
     const matches = book => book?.extensions?.weave?.repository === source && book.extensions.weave.id === entry.id;
     const remembered = settings.lorebooks?.[entry.id];
     let existing = names.includes(remembered) && matches(await read(remembered)) ? remembered : '';
@@ -28,19 +37,22 @@ export async function saveLorebook({ context, settings, entry, download, availab
     }
     const book = readLorebook(await download());
     if (existing && !matches(await read(existing))) throw Error('로어북이 바뀌었어요. 다시 시도해 주세요.');
-    if (!existing) await context.updateWorldInfoList();
-    const name = existing || availableName(entry.title, context.getWorldInfoNames(), '위브 로어북');
+    const name = existing || availableName(entry.title, await listNames(), '위브 로어북');
     const saved = { ...book, extensions: { ...book.extensions, weave: { repository: source, id: entry.id, version: entry.version } } };
     await context.saveWorldInfo(name, saved, true);
-    if (JSON.stringify(await read(name)) !== JSON.stringify(saved)) throw Error('실리에서 로어북 저장을 확인하지 못했어요.');
+    const stored = await read(name);
+    if (!matches(stored) || stored.extensions.weave.version !== entry.version ||
+        JSON.stringify(stored.entries) !== JSON.stringify(saved.entries)) {
+        throw Error('실리에서 로어북 저장을 확인하지 못했어요.');
+    }
     (settings.lorebooks ??= {})[entry.id] = name;
     context.saveSettingsDebounced();
 
-    if (existing) return `“${name}” 로어북 버전 ${entry.version} 업데이트 완료.`;
     await context.updateWorldInfoList();
+    if (existing) return `“${name}” 로어북 버전 ${entry.version} 업데이트 완료.`;
     const selector = document.querySelector('#world_info');
     const option = selector && Array.from(selector.options).find(item => item.text === name);
-    if (!option) return `“${name}” 로어북을 저장했어요. 실리의 세계 정보 탭에서 전역으로 활성화할 수 있어요.`;
+    if (!option) return `“${name}” 로어북은 서버에 저장됐어요. 실리를 새로고침한 뒤 월드 인포 목록을 확인해 주세요.`;
     option.selected = true;
     jQuery(selector).trigger('change');
     return `“${name}” 로어북을 저장하고 모든 채팅에 활성화했어요.`;
