@@ -45,20 +45,22 @@ https://github.com/chatsi-svg/Weave.git
 **Windows PowerShell**
 
 ```powershell
-npx.cmd -y https://github.com/chatsi-svg/-weave-kit/archive/cfdcbc3ceeadff449b01ae4b750429c6e9ce3ab5.tar.gz
+npx.cmd -y https://github.com/chatsi-svg/-weave-kit/archive/0185985823ff00c2b4378debd0811eb5d2ca340d.tar.gz
 ```
 
 **Linux · macOS · Termux**
 
 ```sh
-npx -y https://github.com/chatsi-svg/-weave-kit/archive/cfdcbc3ceeadff449b01ae4b750429c6e9ce3ab5.tar.gz
+npx -y https://github.com/chatsi-svg/-weave-kit/archive/0185985823ff00c2b4378debd0811eb5d2ca340d.tar.gz
 ```
 
-실리태번의 서버 플러그인 설정(`config.yaml`의 `enableServerPlugins: true`)을 확인하고, 설치가 끝나면 서버를 재시작하세요. 그다음부터는 실리 관리자 계정으로 **확장 → 🧶 위브 → 위브키트 업데이트**를 누르면 확장과 서버 플러그인을 자동으로 내려받아요. 확장은 브라우저를 새로고침하면 적용되고, 서버 플러그인은 새 버전을 받은 경우에만 서버를 재시작하면 적용돼요.
+실리태번의 서버 플러그인 설정(`config.yaml`의 `enableServerPlugins: true`)을 확인하고, 설치가 끝나면 서버를 재시작하세요. 그다음부터는 실리 관리자 계정으로 **확장 → 🧶 위브 → 위브키트 업데이트 · 필요 시 실리 재시작**을 누르세요. 확장과 서버 플러그인을 내려받고, 플러그인이 바뀌면 서버를 재시작한 뒤 실행 중인 코드까지 확인해요. 확인이 끝나면 브라우저도 자동으로 새로고침해요. 플러그인이 이미 실행 중인 최신 버전이면 서버를 계속 사용할 수 있어요.
 
 ### 실리태번 서버 재시작
 
-실리가 종료되면 자동으로 다시 띄워주는 환경이라면, 실리태번 서버 환경 변수에 `WEAVE_KIT_AUTO_RESTART=1`을 설정하고 한 번 재시작하세요. 이후 **위브키트 업데이트 + 실리 재시작** 버튼이 표시돼요. 새 플러그인이 내려받아졌을 때만 실리를 재시작하고, 다시 켜지면 화면을 새로고침해요. 계정 기능이 꺼진 개인 실리는 평소 쓰는 화면에서 버튼을 누르면 돼요.
+PM2는 자동으로 판별하고, 직접 실행하는 Windows·Linux·macOS·Termux는 같은 Node 실행 파일·인수·폴더를 유지해 다시 실행해요. 지원되는 Linux·macOS Node에서는 프로세스 교체 기능을 이용하고, Windows 등의 직접 실행 환경에서는 종료를 기다리는 재실행 도우미를 사용해요. 서버가 정상 종료된 다음 새 실행으로 이어져요. 계정 기능이 꺼진 개인 실리는 평소 쓰는 화면에서 버튼을 누르면 돼요.
+
+구형 재시작 플러그인은 파일을 내려받아도 실행 중인 재시작 코드가 바뀌지 않아요. 이 버전으로 전환할 때 한 번은 아래 방법으로 직접 재시작해야 해요. 이후에는 기본 업데이트 버튼에서 함께 처리해요. 자동 재실행을 확인할 수 없는 구형 컨테이너·서비스 환경에서는 완료로 표시하지 않고 직접 재시작을 안내해요. 재실행 관리가 확인된 환경에서 기존 `WEAVE_KIT_AUTO_RESTART=1` 설정도 계속 사용할 수 있어요.
 
 - **Windows에서 직접 실행 중** — 실리태번 서버 콘솔에서 `Ctrl+C`를 눌러 종료한 다음 실리태번 폴더의 `Start.bat`를 다시 실행하세요.
 - **Linux · macOS · Termux에서 직접 실행 중** — 서버가 돌아가는 터미널에서 `Ctrl+C`를 누른 뒤 실리태번 폴더에서 `./start.sh`를 다시 실행하세요.

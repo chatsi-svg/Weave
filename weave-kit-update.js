@@ -8,14 +8,9 @@ async function restartStatus() {
     return status.json();
 }
 
-export async function canRestartWeaveKit() {
-    try { return (await restartStatus())?.canRestart === true; }
-    catch { return false; }
-}
-
 async function restartWeaveKit(post, onStatus) {
     const response = await post(`${pluginApi}/restart`);
-    if (!response.ok) return '자동 재시작 요청이 거절됐어요. 실리태번을 직접 재시작해 주세요.';
+    if (!response.ok) return '플러그인 파일은 갱신됐지만 재시작은 완료되지 않았어요. 구형 서버 플러그인을 쓰는 경우 서버를 한 번 직접 재시작해야 새 자동 재시작 기능이 적용돼요.';
     const started = await response.json();
     if (started.status === 'current') return '실리태번은 이미 새 플러그인을 실행 중이에요.';
     if (started.status !== 'restarting' || !started.bootId) return '재시작 요청을 확인하지 못했어요.';
@@ -25,7 +20,10 @@ async function restartWeaveKit(post, onStatus) {
         await new Promise(resolve => setTimeout(resolve, 1500));
         try {
             const status = await restartStatus();
-            if (status?.bootId && status.bootId !== started.bootId) {
+            if (status?.bootId && status.bootId !== started.bootId &&
+                status.runningDigest && status.runningDigest === status.installedDigest &&
+                (!started.expectedDigest || status.runningDigest === started.expectedDigest) &&
+                status.features?.includes('virtual-lore')) {
                 window.location.reload();
                 return '실리태번 재시작 완료.';
             }
@@ -36,7 +34,7 @@ async function restartWeaveKit(post, onStatus) {
     return '실리태번이 다시 켜졌는지 확인하지 못했어요. 실행 상태를 확인한 뒤 새로고침해 주세요.';
 }
 
-export async function updateWeaveKit(context, { restart = false, onStatus = () => {} } = {}) {
+export async function updateWeaveKit(context, { restart = true, onStatus = () => {} } = {}) {
     const post = (path, body = {}) => fetch(path, {
         method: 'POST',
         headers: context.getRequestHeaders(),
@@ -78,7 +76,13 @@ export async function updateWeaveKit(context, { restart = false, onStatus = () =
             if (restart) return `${extensionStatus} ${await restartWeaveKit(post, onStatus)}`;
             return `${extensionStatus} 서버 플러그인이 내려받아졌어요. 실리태번을 재시작해 주세요.`;
         }
-        if (server.status === 'current') return `${extensionStatus} 서버 플러그인도 최신 상태예요.`;
+        if (server.status === 'current') {
+            const status = await restartStatus();
+            if (!status?.runningDigest || status.runningDigest !== status.installedDigest || !status.features?.includes('virtual-lore')) {
+                return `${extensionStatus} 실행 중인 서버에 새 기능이 반영됐는지 확인하지 못했어요. 서버를 한 번 직접 재시작한 뒤 다시 확인해 주세요.`;
+            }
+            return `${extensionStatus} 실행 중인 서버 플러그인까지 최신 상태를 확인했어요. 브라우저를 새로고침하세요.`;
+        }
         return `${extensionStatus} 서버에서 최신 위브키트 설치기를 한 번 실행하고 재시작해 주세요.`;
     } catch {
         return `${extensionStatus} 서버 플러그인 응답을 확인하지 못했어요. 다시 확인해 주세요.`;
