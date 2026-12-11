@@ -45,13 +45,13 @@ https://github.com/chatsi-svg/Weave.git
 **Windows PowerShell**
 
 ```powershell
-npx.cmd -y https://github.com/chatsi-svg/-weave-kit/archive/1c4a2f0358fc0fea621dcd971fe9e538751e891a.tar.gz
+npx.cmd -y https://github.com/chatsi-svg/-weave-kit/archive/395d8c6de2aad64a7a77cf0a2626670fa51af0b6.tar.gz
 ```
 
 **Linux · macOS · Termux**
 
 ```sh
-npx -y https://github.com/chatsi-svg/-weave-kit/archive/1c4a2f0358fc0fea621dcd971fe9e538751e891a.tar.gz
+npx -y https://github.com/chatsi-svg/-weave-kit/archive/395d8c6de2aad64a7a77cf0a2626670fa51af0b6.tar.gz
 ```
 
 실리태번의 서버 플러그인 설정(`config.yaml`의 `enableServerPlugins: true`)을 확인하고, 설치가 끝나면 서버를 재시작하세요. 그다음부터는 실리 관리자 계정으로 **확장 → 🧶 위브 → 위브키트 업데이트 · 필요 시 실리 재시작**을 누르세요. 확장과 서버 플러그인을 내려받고, 플러그인이 바뀌면 서버를 재시작한 뒤 실행 중인 코드까지 확인해요. 확인이 끝나면 브라우저도 자동으로 새로고침해요. 플러그인이 이미 실행 중인 최신 버전이면 서버를 계속 사용할 수 있어요.
