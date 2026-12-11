@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {updateWeaveKit} from '../weave-kit-update.js';
 
-async function scenario(t, {current=false, legacy=false, rejectRestart=false, staleFirst=false, compatibilityFailure=false}={}) {
+async function scenario(t, {current=false, legacy=false, rejectRestart=false, staleFirst=false}={}) {
     const previous={fetch:globalThis.fetch,window:globalThis.window,setTimeout:globalThis.setTimeout};
     t.after(()=>Object.assign(globalThis,previous));
     const calls=[];let reloaded=false,statusReads=0;
@@ -18,7 +18,7 @@ async function scenario(t, {current=false, legacy=false, rejectRestart=false, st
         if(url.endsWith('/restart/status')){
             statusReads++;
             if(staleFirst&&statusReads===1)return Response.json({bootId:'new',runningDigest:'old-digest',installedDigest:'new-digest',features:['virtual-lore']});
-            return Response.json(legacy?{bootId:'new',canRestart:false}:{bootId:'new',runningDigest:'new-digest',installedDigest:'new-digest',features:['virtual-lore'],outletRecall:{installed:true,ready:!compatibilityFailure}});
+            return Response.json(legacy?{bootId:'new',canRestart:false}:{bootId:'new',runningDigest:'new-digest',installedDigest:'new-digest',features:['virtual-lore']});
         }
         throw Error(url);
     };
@@ -51,9 +51,4 @@ test('a changed boot ID with old running code is polled again before completion'
     const result=await scenario(t,{staleFirst:true});
     assert.equal(result.statusReads,2);
     assert.equal(result.reloaded,true);
-});
-test('a companion compatibility failure is reported instead of update completion',async t=>{
-    const result=await scenario(t,{compatibilityFailure:true});
-    assert.equal(result.reloaded,false);
-    assert.match(result.result,/아웃렛 Jev 호환 적용에 실패/);
 });

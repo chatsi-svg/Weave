@@ -24,9 +24,6 @@ async function restartWeaveKit(post, onStatus) {
                 status.runningDigest && status.runningDigest === status.installedDigest &&
                 (!started.expectedDigest || status.runningDigest === started.expectedDigest) &&
                 status.features?.includes('virtual-lore')) {
-                if (status.outletRecall?.installed && !status.outletRecall.ready) {
-                    return '서버 플러그인은 갱신됐지만 예산 관리기의 아웃렛 Jev 호환 적용에 실패했어요. 서버 로그를 확인해 주세요.';
-                }
                 window.location.reload();
                 return '실리태번 재시작 완료.';
             }
@@ -83,9 +80,6 @@ export async function updateWeaveKit(context, { restart = true, onStatus = () =>
             const status = await restartStatus();
             if (!status?.runningDigest || status.runningDigest !== status.installedDigest || !status.features?.includes('virtual-lore')) {
                 return `${extensionStatus} 실행 중인 서버에 새 기능이 반영됐는지 확인하지 못했어요. 서버를 한 번 직접 재시작한 뒤 다시 확인해 주세요.`;
-            }
-            if (status.outletRecall?.installed && !status.outletRecall.ready) {
-                return `${extensionStatus} 예산 관리기의 아웃렛 Jev 호환 적용에 실패했어요. 서버 로그를 확인해 주세요.`;
             }
             return `${extensionStatus} 실행 중인 서버 플러그인까지 최신 상태를 확인했어요. 브라우저를 새로고침하세요.`;
         }
