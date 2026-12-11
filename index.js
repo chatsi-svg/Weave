@@ -56,10 +56,10 @@ function start() {
                 <summary>위브키트 서버 플러그인 첫 설정 · 서버 재시작</summary>
                 <p>구형 플러그인을 쓰는 서버는 관리자가 실리태번 설치 폴더에서 아래 명령을 한 번 실행해 주세요.</p>
                 <label>Windows PowerShell
-                    <textarea class="text_pole" rows="2" readonly>npx.cmd -y https://github.com/chatsi-svg/-weave-kit/archive/1c4a2f0358fc0fea621dcd971fe9e538751e891a.tar.gz</textarea>
+                    <textarea class="text_pole" rows="2" readonly>npx.cmd -y https://github.com/chatsi-svg/-weave-kit/archive/bd05952acbb2dfc9f59bd95ba4ef61fd92cd4077.tar.gz</textarea>
                 </label>
                 <label>Linux · macOS · Termux
-                    <textarea class="text_pole" rows="2" readonly>npx -y https://github.com/chatsi-svg/-weave-kit/archive/1c4a2f0358fc0fea621dcd971fe9e538751e891a.tar.gz</textarea>
+                    <textarea class="text_pole" rows="2" readonly>npx -y https://github.com/chatsi-svg/-weave-kit/archive/bd05952acbb2dfc9f59bd95ba4ef61fd92cd4077.tar.gz</textarea>
                 </label>
                 <p>처음 설치하거나 구형 재시작 기능에서 전환할 때는 서버를 한 번 직접 재시작하세요. 이후 업데이트 버튼은 필요한 경우 서버 재시작까지 진행하고, 새 플러그인이 실제로 실행되는지 확인해요.</p>
                 <p><a href="https://github.com/chatsi-svg/Weave#실리태번-서버-재시작" target="_blank" rel="noopener noreferrer">환경별 실리 서버 재시작 방법</a></p>

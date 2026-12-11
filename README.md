@@ -45,16 +45,18 @@ https://github.com/chatsi-svg/Weave.git
 **Windows PowerShell**
 
 ```powershell
-npx.cmd -y https://github.com/chatsi-svg/-weave-kit/archive/1c4a2f0358fc0fea621dcd971fe9e538751e891a.tar.gz
+npx.cmd -y https://github.com/chatsi-svg/-weave-kit/archive/bd05952acbb2dfc9f59bd95ba4ef61fd92cd4077.tar.gz
 ```
 
 **Linux · macOS · Termux**
 
 ```sh
-npx -y https://github.com/chatsi-svg/-weave-kit/archive/1c4a2f0358fc0fea621dcd971fe9e538751e891a.tar.gz
+npx -y https://github.com/chatsi-svg/-weave-kit/archive/bd05952acbb2dfc9f59bd95ba4ef61fd92cd4077.tar.gz
 ```
 
 실리태번의 서버 플러그인 설정(`config.yaml`의 `enableServerPlugins: true`)을 확인하고, 설치가 끝나면 서버를 재시작하세요. 그다음부터는 실리 관리자 계정으로 **확장 → 🧶 위브 → 위브키트 업데이트 · 필요 시 실리 재시작**을 누르세요. 확장과 서버 플러그인을 내려받고, 플러그인이 바뀌면 서버를 재시작한 뒤 실행 중인 코드까지 확인해요. 확인이 끝나면 브라우저도 자동으로 새로고침해요. 플러그인이 이미 실행 중인 최신 버전이면 서버를 계속 사용할 수 있어요.
+
+위브키트 0.4.0부터 AmbasaS2 예산 관리기의 아웃렛 Jev 호환 처리도 함께 적용해요. 변경 전 파일은 실리태번의 `.weave-kit-jev-backups/`에 보관해요. 예산 관리기를 업데이트한 뒤에는 브라우저를 새로고침하기 전에 위브키트 업데이트 버튼을 다시 누르세요. 지원하지 않는 코드 구조는 호환 확인 오류를 안내해요.
 
 ### 실리태번 서버 재시작
 
