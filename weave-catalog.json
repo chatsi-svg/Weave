@@ -34,6 +34,11 @@
       "title": "테스트",
       "version": 1,
       "deleted": true
+    },
+    {
+      "id": "5306e6d7-b68b-466a-b1d2-3a487b45ca16",
+      "title": "WEAVE_배포_1216",
+      "version": 1
     }
   ],
   "lorebooks": [
