@@ -2,6 +2,11 @@
   "schema": 1,
   "presets": [
     {
+      "id": "5306e6d7-b68b-466a-b1d2-3a487b45ca16",
+      "title": "WEAVE_배포_1216",
+      "version": 1
+    },
+    {
       "id": "3abde8bd-0242-4f27-b6c6-6286a8baa84b",
       "title": "WEAVE 통합_배포 261208",
       "version": 1
@@ -34,11 +39,6 @@
       "title": "테스트",
       "version": 1,
       "deleted": true
-    },
-    {
-      "id": "5306e6d7-b68b-466a-b1d2-3a487b45ca16",
-      "title": "WEAVE_배포_1216",
-      "version": 1
     }
   ],
   "lorebooks": [
