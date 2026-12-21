@@ -63,6 +63,16 @@
   ],
   "promptPatches": [
     {
+      "id": "8170aaf8-b317-48f6-a3ad-904a6907a2e3",
+      "title": "WEAVE 통합 조각업뎃_261221 수정묶음",
+      "version": 1
+    },
+    {
+      "id": "a3f75f58-44a2-47a0-aed9-b9b7dd1c21db",
+      "title": "능동적사칭, 탈옥수정_261219",
+      "version": 1
+    },
+    {
       "id": "350e27ca-99e9-4be0-a9df-bccf3f8205c1",
       "title": "테스트용조각",
       "version": 1,
@@ -73,16 +83,6 @@
       "title": "테스트2(교체)",
       "version": 1,
       "deleted": true
-    },
-    {
-      "id": "a3f75f58-44a2-47a0-aed9-b9b7dd1c21db",
-      "title": "능동적사칭, 탈옥수정_261219",
-      "version": 1
-    },
-    {
-      "id": "8170aaf8-b317-48f6-a3ad-904a6907a2e3",
-      "title": "WEAVE 통합 조각업뎃_261221 수정묶음",
-      "version": 1
     }
   ]
 }
