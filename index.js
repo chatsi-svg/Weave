@@ -1,6 +1,5 @@
 import { applyPromptPatch, catalogPath, defaultRepository, distributionBranch, lorebookPath, presetPath, promptLayout, promptPatchPath, quickReplyPath, readCatalog, readPreset, readPromptPatch, readQuickReply, responseJson } from './docs/protocol.js';
 import { saveLorebook } from './lorebooks.js';
-import { updateWeaveKit } from './weave-kit-update.js';
 
 const context = SillyTavern.getContext();
 const settings = context.extensionSettings.weave ??= {};
@@ -26,7 +25,6 @@ function start() {
         <div class="inline-drawer-content" id="weave-settings-content">
             <div class="weave-row">
                 <button type="button" class="menu_button" data-load>목록 새로고침</button>
-                <button type="button" class="menu_button" data-kit>위브키트 업데이트 · 필요 시 실리 재시작</button>
             </div>
             <section class="weave-distribution" aria-label="공개 배포">
                 <b>공개 배포</b>
@@ -52,18 +50,6 @@ function start() {
                     <button type="button" class="menu_button" data-prompt-patch-open>적용 미리보기</button>
                 </div>
             </section>
-            <details>
-                <summary>위브키트 서버 플러그인 첫 설정 · 서버 재시작</summary>
-                <p>구형 플러그인을 쓰는 서버는 관리자가 실리태번 설치 폴더에서 아래 명령을 한 번 실행해 주세요.</p>
-                <label>Windows PowerShell
-                    <textarea class="text_pole" rows="2" readonly>npx.cmd -y https://github.com/chatsi-svg/-weave-kit/archive/395d8c6de2aad64a7a77cf0a2626670fa51af0b6.tar.gz</textarea>
-                </label>
-                <label>Linux · macOS · Termux
-                    <textarea class="text_pole" rows="2" readonly>npx -y https://github.com/chatsi-svg/-weave-kit/archive/395d8c6de2aad64a7a77cf0a2626670fa51af0b6.tar.gz</textarea>
-                </label>
-                <p>처음 설치하거나 구형 재시작 기능에서 전환할 때는 서버를 한 번 직접 재시작하세요. 이후 업데이트 버튼은 필요한 경우 서버 재시작까지 진행하고, 새 플러그인이 실제로 실행되는지 확인해요.</p>
-                <p><a href="https://github.com/chatsi-svg/Weave#실리태번-서버-재시작" target="_blank" rel="noopener noreferrer">환경별 실리 서버 재시작 방법</a></p>
-            </details>
             <p role="status"></p>
         </div>`;
     const header = panel.querySelector('.inline-drawer-header');
@@ -82,8 +68,7 @@ function start() {
     const lorebookButton = panel.querySelector('[data-lorebook-save]');
     const quickReplyButton = panel.querySelector('[data-quick-reply-save]');
     const patchButton = panel.querySelector('[data-prompt-patch-open]');
-    const kitButton = panel.querySelector('[data-kit]');
-    const buttons = [loadButton, newButton, lorebookButton, quickReplyButton, patchButton, kitButton];
+    const buttons = [loadButton, newButton, lorebookButton, quickReplyButton, patchButton];
     let catalog;
     let catalogCommit;
     let busy = false;
@@ -294,7 +279,6 @@ function start() {
             dialog.showModal();
         });
     }));
-    kitButton.addEventListener('click', () => run(() => updateWeaveKit(context, {onStatus: message => {status.textContent = message;}})));
     document.querySelector('#extensions_settings')?.append(panel);
 }
 
