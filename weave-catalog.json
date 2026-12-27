@@ -63,6 +63,11 @@
   ],
   "promptPatches": [
     {
+      "id": "f5dc90d0-8536-423a-9f6d-f35032f2b552",
+      "title": "261227 진행속도 묶음",
+      "version": 1
+    },
+    {
       "id": "8170aaf8-b317-48f6-a3ad-904a6907a2e3",
       "title": "WEAVE 통합 조각업뎃_261221 수정묶음",
       "version": 1
@@ -83,11 +88,6 @@
       "title": "테스트2(교체)",
       "version": 1,
       "deleted": true
-    },
-    {
-      "id": "f5dc90d0-8536-423a-9f6d-f35032f2b552",
-      "title": "261227 진행속도 묶음",
-      "version": 1
     }
   ]
 }
