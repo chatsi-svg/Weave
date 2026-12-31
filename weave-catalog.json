@@ -2,6 +2,11 @@
   "schema": 1,
   "presets": [
     {
+      "id": "cf13dfe6-5c82-4561-ba5d-5e4a501b9bbb",
+      "title": "WEAVE 통합_배포 270101",
+      "version": 1
+    },
+    {
       "id": "5306e6d7-b68b-466a-b1d2-3a487b45ca16",
       "title": "WEAVE 통합_배포 261216",
       "version": 1
@@ -41,11 +46,6 @@
       "title": "테스트",
       "version": 1,
       "deleted": true
-    },
-    {
-      "id": "cf13dfe6-5c82-4561-ba5d-5e4a501b9bbb",
-      "title": "WEAVE 통합_배포 270101",
-      "version": 1
     }
   ],
   "lorebooks": [
@@ -85,6 +85,11 @@
       "version": 1
     },
     {
+      "id": "9dd8db13-8fdf-47ae-82f8-f58ec9430bea",
+      "title": "kink,인포블럭 조각",
+      "version": 1
+    },
+    {
       "id": "350e27ca-99e9-4be0-a9df-bccf3f8205c1",
       "title": "테스트용조각",
       "version": 1,
@@ -95,11 +100,6 @@
       "title": "테스트2(교체)",
       "version": 1,
       "deleted": true
-    },
-    {
-      "id": "9dd8db13-8fdf-47ae-82f8-f58ec9430bea",
-      "title": "kink,인포블럭 조각",
-      "version": 1
     }
   ]
 }
