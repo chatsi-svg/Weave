@@ -90,6 +90,11 @@
       "title": "테스트2(교체)",
       "version": 1,
       "deleted": true
+    },
+    {
+      "id": "9dd8db13-8fdf-47ae-82f8-f58ec9430bea",
+      "title": "kink,인포블럭 조각",
+      "version": 1
     }
   ]
 }
