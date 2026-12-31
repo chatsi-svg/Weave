@@ -75,10 +75,9 @@
   ],
   "promptPatches": [
     {
-      "id": "9dd8db13-8fdf-47ae-82f8-f58ec9430bea",
-      "title": "270101 kink,인포블럭 조각",
-      "version": 1,
-      "deleted": true
+      "id": "a02ca58a-c2d2-4b62-a2ae-bfe7ac749390",
+      "title": "킨크,인포의상,티키타카_270101",
+      "version": 1
     },
     {
       "id": "f5dc90d0-8536-423a-9f6d-f35032f2b552",
@@ -96,6 +95,12 @@
       "version": 1
     },
     {
+      "id": "9dd8db13-8fdf-47ae-82f8-f58ec9430bea",
+      "title": "270101 kink,인포블럭 조각",
+      "version": 1,
+      "deleted": true
+    },
+    {
       "id": "350e27ca-99e9-4be0-a9df-bccf3f8205c1",
       "title": "테스트용조각",
       "version": 1,
@@ -106,11 +111,6 @@
       "title": "테스트2(교체)",
       "version": 1,
       "deleted": true
-    },
-    {
-      "id": "a02ca58a-c2d2-4b62-a2ae-bfe7ac749390",
-      "title": "킨크,인포의상,티키타카_270101",
-      "version": 1
     }
   ]
 }
