@@ -46,6 +46,11 @@
       "title": "테스트",
       "version": 1,
       "deleted": true
+    },
+    {
+      "id": "3ff6f899-692e-43c1-b848-e0af0ce4b8c5",
+      "title": "Vibe1.1_270101(초경량프리셋실험용)",
+      "version": 1
     }
   ],
   "lorebooks": [
