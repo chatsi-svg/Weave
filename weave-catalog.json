@@ -77,7 +77,8 @@
     {
       "id": "9dd8db13-8fdf-47ae-82f8-f58ec9430bea",
       "title": "270101 kink,인포블럭 조각",
-      "version": 1
+      "version": 1,
+      "deleted": true
     },
     {
       "id": "f5dc90d0-8536-423a-9f6d-f35032f2b552",
